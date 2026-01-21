@@ -1,5 +1,6 @@
 ﻿using Mission3Assignment;
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 internal class Program
 {
@@ -18,10 +19,10 @@ internal class Program
                 case "help":
                     HandleHelp();
                     break;
-                case "add":
+                case string s when Regex.IsMatch(s, @"add.*"):
                     AddFoodItem(ref input);
                     break;
-                case "delete":
+                case string s when Regex.IsMatch(s, @"delete.*"):
                     DeleteFoodItem(ref input);
                     break;
                 case "print":
