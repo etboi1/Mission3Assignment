@@ -22,7 +22,7 @@ internal class Program
                     AddFoodItem(ref input);
                     break;
                 case "delete":
-                    DeleteFoodItem();
+                    DeleteFoodItem(ref input);
                     break;
                 case "print":
                     PrintFoods();
@@ -49,6 +49,7 @@ internal class Program
         Console.WriteLine("add <FOOD NAME> - add a food item to the tracking system. Use desired spelling and capitalization.");
         Console.WriteLine("delete <FOOD NAME> - delete a food item from the tracking system.");
         Console.WriteLine("print - print the list of foods in the tracking system.\n");
+        Console.WriteLine("exit - ends program.");
         return;
     }
 
@@ -60,56 +61,89 @@ internal class Program
             Console.WriteLine("Please enter 'add', followed by a space and the name of the food you'd like to add:");
             return;
         }
-        else
-        {
-            string foodName = input.Split(' ')[1];
+
+        // --- Following code will only execute if the user actually input two arguments (command + food name) ---
+        
+        // Store food name
+        string foodName = input.Split(' ')[1];
             
-            Console.WriteLine("Please enter the category of this food item:");
-            string foodCat = Console.ReadLine() ?? "";
-            while (foodCat == "")
-            {
-                Console.WriteLine("Food category is a required field. Please enter the category of this food item:");
-                foodCat = Console.ReadLine() ?? "";
-            }
+        // Collect and validate food category
+        Console.WriteLine("Please enter the category of this food item:");
+        string foodCat = Console.ReadLine() ?? "";
+        while (foodCat == "")
+        {
+            Console.WriteLine("Food category is a required field. Please enter the category of this food item:");
+            foodCat = Console.ReadLine() ?? "";
+        }
 
-            Console.WriteLine("Please enter the quantity of this food item. Values must be entered as an integer (e.g. 3, 7, 15, 300, etc.):");
-            int quantity;
-            string quantityInput = Console.ReadLine() ?? "";
-            while (!int.TryParse(quantityInput, out quantity) && quantity > 0)
-            {
-                Console.WriteLine("Please enter a whole number greater than 0.");
-                quantityInput = Console.ReadLine() ?? "";
-            }
+        // Collect and validate food quantity
+        Console.WriteLine("Please enter the quantity of this food item. Values must be entered as an integer (e.g. 3, 7, 15, 300, etc.):");
+        int quantity;
+        string quantityInput = Console.ReadLine() ?? "";
+        while (!int.TryParse(quantityInput, out quantity) && quantity > 0)
+        {
+            Console.WriteLine("Please enter a whole number greater than 0.");
+            quantityInput = Console.ReadLine() ?? "";
+        }
 
-            Console.WriteLine("Please enter the expiration date of this food in the format 'YYYY-MM-DD':");
-            string date = Console.ReadLine() ?? "";
-            DateOnly expDate;
-            while (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out expDate))
+        // Collect and validate food expiration date
+        Console.WriteLine("Please enter the expiration date of this food in the format 'YYYY-MM-DD':");
+        string date = Console.ReadLine() ?? "";
+        DateOnly expDate;
+        while (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out expDate))
+        {
+            while (expDate < DateOnly.FromDateTime(DateTime.Today))
             {
-                Console.WriteLine("Please enter the expiration date in the format 'YYYY-MM-DD':");
+                Console.WriteLine("Please enter the expiration date as a future date in the format 'YYYY-MM-DD':");
                 date = Console.ReadLine() ?? "";
             }
+        }
 
-            FoodItem newFood = new FoodItem(foodName, foodCat, quantity, expDate);
+        // Create a new FoodItem object with the info we collected
+        FoodItem newFood = new(foodName, foodCat, quantity, expDate);
 
-            if (inventory.TryAdd(foodName, newFood))
-            {
-                Console.WriteLine("Food item successfully added!");
-            }
-            else
-            {
-                Console.WriteLine("This food item already exists in your inventory. If you'd like to update this item's info, try deleting the item and adding the updated version!");
-            }
+        // Add the new food item to the dictionary unless it is already present
+        if (inventory.TryAdd(foodName, newFood))
+        {
+            Console.WriteLine("Food item successfully added!");
+        }
+        else
+        {
+            Console.WriteLine("This food item already exists in your inventory. If you'd like to update this item's info, try deleting the item and adding the updated version.");
         }
     }
     
-    private static void DeleteFoodItem()
+    // Handles deleting a food
+    private static void DeleteFoodItem(ref string input)
     {
+        // Check to make sure they entered a food to delete
+        if (input.Split(' ').Length != 2)
+        {
+            Console.WriteLine("Please enter 'delete', followed by a space and the name of the food you'd like to delete:");
+            return;
+        }
 
+        // --- Following code will only execute if the user actually input two arguments (command + food name) ---
+        string foodName = input.Split(' ')[1];
+
+        if (inventory.ContainsKey(foodName))
+        {
+            inventory.Remove(foodName);
+            Console.WriteLine($"{foodName} successfully removed from your inventory!");
+        }
+        else
+        {
+            Console.WriteLine("The food you tried to remove does not exist in your inventory. Input must match inventory exactly. Double check your spelling and capitilazation.");
+        }
     }
 
     private static void PrintFoods()
     {
-
+        foreach (var (_, foodItem) in inventory)
+        {
+            Console.WriteLine("------------------------------------------------------------------------------------\n");
+            Console.WriteLine(foodItem);
+            Console.WriteLine("------------------------------------------------------------------------------------\n");
+        }
     }
 }
