@@ -1,8 +1,9 @@
 ﻿using Mission3Assignment;
+using System.Globalization;
 
 internal class Program
 {
-    public List<FoodItem> foods;
+    public static new Dictionary<string, FoodItem> inventory;
     private static void Main(string[] args)
     {
         Console.WriteLine("Welcome to Vig Inc Inventory Manager!");
@@ -80,12 +81,24 @@ internal class Program
                 quantityInput = Console.ReadLine() ?? "";
             }
 
-            Console.WriteLine("Please enter the expiration date of this food in the format MM/DD/YYYY:");
-            string expDate = Console.ReadLine() ?? "";
-            string[] dateComponents = expDate.Split('/');
-            while (dateComponents.Length == 3)
+            Console.WriteLine("Please enter the expiration date of this food in the format 'YYYY-MM-DD':");
+            string date = Console.ReadLine() ?? "";
+            DateOnly expDate;
+            while (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out expDate))
             {
-                
+                Console.WriteLine("Please enter the expiration date in the format 'YYYY-MM-DD':");
+                date = Console.ReadLine() ?? "";
+            }
+
+            FoodItem newFood = new FoodItem(foodName, foodCat, quantity, expDate);
+
+            if (inventory.TryAdd(foodName, newFood))
+            {
+                Console.WriteLine("Food item successfully added!");
+            }
+            else
+            {
+                Console.WriteLine("This food item already exists in your inventory. If you'd like to update this item's info, try deleting the item and adding the updated version!");
             }
         }
     }
