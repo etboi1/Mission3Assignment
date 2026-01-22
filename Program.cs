@@ -103,7 +103,7 @@ internal class Program
 
         // Add the new food item to the dictionary unless it is already present
         inventory.Add(newFood);
-        Console.WriteLine("Food item successfully added!");
+        Console.WriteLine($"{foodName} successfully added!");
     }
     
     // Handles deleting a food
