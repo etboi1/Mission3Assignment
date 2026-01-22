@@ -4,11 +4,12 @@ using System.Text.RegularExpressions;
 
 internal class Program
 {
-    public static new Dictionary<string, FoodItem> inventory;
+    public static Dictionary<string, FoodItem> inventory = new();
+
     private static void Main(string[] args)
     {
-        Console.WriteLine("Welcome to Vig Inc Inventory Manager!");
-        Console.WriteLine("\nPlease enter a command or enter 'help' for a list of options.");
+        Console.WriteLine("Welcome to Vig Inc Inventory Manager!\n");
+        Console.Write("\nPlease enter a command or enter 'help' for a list of options: ");
 
         string input = Console.ReadLine() ?? "";
 
@@ -34,23 +35,23 @@ internal class Program
                     break;
             }
 
-            Console.WriteLine("What would you like to do next?");
+            Console.Write("Please enter your next command: ");
             input = Console.ReadLine() ?? "";
         }
 
-        Console.WriteLine("Thank you for using Vig Inc Inventory Manager! Have a nice day :)");
+        Console.WriteLine("\nThank you for using Vig Inc Inventory Manager! Have a nice day :)");
     }
 
     // Helper Functions
     // Prints a list of possible commands the user can give
     private static void HandleHelp()
     {
-        Console.WriteLine("<COMMAND> <PARAMETERS> - short description of command");
+        Console.WriteLine("\n<COMMAND> <PARAMETERS> - short description of command\n");
         Console.WriteLine("help - lists possible commands.");
         Console.WriteLine("add <FOOD NAME> - add a food item to the tracking system. Use desired spelling and capitalization.");
         Console.WriteLine("delete <FOOD NAME> - delete a food item from the tracking system.");
-        Console.WriteLine("print - print the list of foods in the tracking system.\n");
-        Console.WriteLine("exit - ends program.");
+        Console.WriteLine("print - print the list of foods in the tracking system.");
+        Console.WriteLine("exit - ends program.\n");
         return;
     }
 
@@ -59,7 +60,7 @@ internal class Program
     {
         if (input.Split(' ').Length != 2)
         {
-            Console.WriteLine("Please enter 'add', followed by a space and the name of the food you'd like to add:");
+            Console.WriteLine("If you want to add, please enter 'add', followed by a space and the name of the food you'd like to add.");
             return;
         }
 
@@ -69,35 +70,32 @@ internal class Program
         string foodName = input.Split(' ')[1];
             
         // Collect and validate food category
-        Console.WriteLine("Please enter the category of this food item:");
+        Console.Write("Please enter the category of this food item: ");
         string foodCat = Console.ReadLine() ?? "";
         while (foodCat == "")
         {
-            Console.WriteLine("Food category is a required field. Please enter the category of this food item:");
+            Console.Write("Food category is a required field. Please enter the category of this food item: ");
             foodCat = Console.ReadLine() ?? "";
         }
 
         // Collect and validate food quantity
-        Console.WriteLine("Please enter the quantity of this food item. Values must be entered as an integer (e.g. 3, 7, 15, 300, etc.):");
+        Console.Write("Please enter the quantity of this food item. Values must be entered as an integer (e.g. 3, 7, 15, 300, etc.): ");
         int quantity;
         string quantityInput = Console.ReadLine() ?? "";
-        while (!int.TryParse(quantityInput, out quantity) && quantity > 0)
+        while (!int.TryParse(quantityInput, out quantity) || quantity < 1)
         {
-            Console.WriteLine("Please enter a whole number greater than 0.");
+            Console.Write("Please enter a whole number greater than 0: ");
             quantityInput = Console.ReadLine() ?? "";
         }
 
         // Collect and validate food expiration date
-        Console.WriteLine("Please enter the expiration date of this food in the format 'YYYY-MM-DD':");
+        Console.Write("Please enter the expiration date of this food in the format 'YYYY-MM-DD': ");
         string date = Console.ReadLine() ?? "";
         DateOnly expDate;
-        while (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out expDate))
+        while (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out expDate) || expDate < DateOnly.FromDateTime(DateTime.Today))
         {
-            while (expDate < DateOnly.FromDateTime(DateTime.Today))
-            {
-                Console.WriteLine("Please enter the expiration date as a future date in the format 'YYYY-MM-DD':");
-                date = Console.ReadLine() ?? "";
-            }
+            Console.Write("Please enter the expiration date as a future date in the format 'YYYY-MM-DD': ");
+            date = Console.ReadLine() ?? "";
         }
 
         // Create a new FoodItem object with the info we collected
@@ -120,7 +118,7 @@ internal class Program
         // Check to make sure they entered a food to delete
         if (input.Split(' ').Length != 2)
         {
-            Console.WriteLine("Please enter 'delete', followed by a space and the name of the food you'd like to delete:");
+            Console.WriteLine("If you want to delete, Please enter 'delete', followed by a space and the name of the food you'd like to delete.");
             return;
         }
 
@@ -140,11 +138,17 @@ internal class Program
 
     private static void PrintFoods()
     {
+        if (inventory.Count == 0)
+        {
+            Console.WriteLine("Inventory Empty!");
+            return;
+        }
+
+        Console.WriteLine("\n------------------------------------------------------------------------------------");
         foreach (var (_, foodItem) in inventory)
         {
-            Console.WriteLine("------------------------------------------------------------------------------------\n");
             Console.WriteLine(foodItem);
-            Console.WriteLine("------------------------------------------------------------------------------------\n");
         }
+        Console.WriteLine("------------------------------------------------------------------------------------\n");
     }
 }
