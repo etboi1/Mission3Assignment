@@ -19,6 +19,11 @@ namespace Mission3Assignment
             this.expirationDate = expirationDate;
         }
 
+        public string getName()
+        {
+            return this.name;
+        }
+
         public override string ToString()
         {
             return $"{name} ({category}) x{quantity} | exp:{expirationDate}";

@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 internal class Program
 {
-    public static Dictionary<string, FoodItem> inventory = new();
+    public static List<FoodItem> inventory = new();
 
     private static void Main(string[] args)
     {
@@ -65,10 +65,10 @@ internal class Program
         }
 
         // --- Following code will only execute if the user actually input two arguments (command + food name) ---
-        
+
         // Store food name
         string foodName = input.Split(' ')[1];
-            
+
         // Collect and validate food category
         Console.Write("Please enter the category of this food item: ");
         string foodCat = Console.ReadLine() ?? "";
@@ -102,14 +102,8 @@ internal class Program
         FoodItem newFood = new(foodName, foodCat, quantity, expDate);
 
         // Add the new food item to the dictionary unless it is already present
-        if (inventory.TryAdd(foodName, newFood))
-        {
-            Console.WriteLine("Food item successfully added!");
-        }
-        else
-        {
-            Console.WriteLine("This food item already exists in your inventory. If you'd like to update this item's info, try deleting the item and adding the updated version.");
-        }
+        inventory.Add(newFood);
+        Console.WriteLine("Food item successfully added!");
     }
     
     // Handles deleting a food
@@ -125,15 +119,17 @@ internal class Program
         // --- Following code will only execute if the user actually input two arguments (command + food name) ---
         string foodName = input.Split(' ')[1];
 
-        if (inventory.ContainsKey(foodName))
+        for (int i = 0; i < inventory.Count; i++)
         {
-            inventory.Remove(foodName);
-            Console.WriteLine($"{foodName} successfully removed from your inventory!");
+            if (inventory.ElementAt(i).getName() == foodName)
+            {
+                inventory.RemoveAt(i);
+                Console.WriteLine($"{foodName} removed from tracking system!");
+                return;
+            }
         }
-        else
-        {
-            Console.WriteLine("The food you tried to remove does not exist in your inventory. Input must match inventory exactly. Double check your spelling and capitilazation.");
-        }
+
+        Console.WriteLine($"{foodName} does not exist in your inventory. Please double check your spelling and capitalization and try agian.");
     }
 
     private static void PrintFoods()
@@ -145,7 +141,7 @@ internal class Program
         }
 
         Console.WriteLine("\n------------------------------------------------------------------------------------");
-        foreach (var (_, foodItem) in inventory)
+        foreach (var foodItem in inventory)
         {
             Console.WriteLine(foodItem);
         }
